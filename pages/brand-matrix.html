@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>品牌矩阵</title>
+<link rel="stylesheet" href="../assets/css/brand-matrix.css">
+</head>
+<body>
+<div class="page">
+  <div class="card filters">
+    <div class="frow">
+      <div class="fitem"><label for="matrixType">品牌类型</label><select id="matrixType"><option value="">请选择</option><option>VC品牌</option><option>多渠道品牌</option><option>Amazon品牌</option></select></div>
+      <div class="fitem"><label for="matrixBrand">品牌名</label><input id="matrixBrand" placeholder="请输入"></div>
+      <div class="fitem"><label for="matrixRegion">注册地</label><select id="matrixRegion"><option value="">请选择</option></select></div>
+      <div class="fitem"><label for="matrixLevel">品牌等级</label><select id="matrixLevel"><option value="">请选择</option><option>公司级</option><option>BG级</option><option>BU级</option><option>通用级</option></select></div>
+      <div class="fitem"><label for="matrixDepartment">归属部门</label><select id="matrixDepartment"><option value="">请选择</option></select></div>
+      <div class="fitem"><label for="matrixUsed">是否使用</label><select id="matrixUsed"><option value="">请选择</option><option>是</option><option>否</option></select></div>
+      <div class="fitem"><label for="matrixGmvMin">近一年GMV</label><input id="matrixGmvMin" type="number" min="0" placeholder="最小值"><span style="color:#c3c7ce">~</span><input id="matrixGmvMax" type="number" min="0" placeholder="最大值" style="min-width:96px"></div>
+      <div class="btns">
+        <button class="btn primary" id="matrixSearch">搜索</button>
+        <div class="export-wrap"><button class="btn primary" id="matrixExport" type="button" aria-expanded="false" aria-controls="matrixExportMenu">导出 ▾</button><div class="matrix-export-menu" id="matrixExportMenu" hidden><button type="button" data-export-mode="visible">导出当前显示列</button><button type="button" data-export-mode="all">导出全部字段</button></div></div>
+        <button class="btn" id="matrixReset">重置</button>
+      </div>
+    </div>
+    <div class="filter-error" id="matrixFilterError" role="alert" hidden></div>
+  </div>
+
+  <div class="card">
+    <div class="toolbar">
+      <span class="title">品牌矩阵</span>
+      <nav class="matrix-group-nav" aria-label="表格分组定位"><button type="button" data-group-target="b">基本信息</button><button type="button" data-group-target="c">当前使用</button><button type="button" data-group-target="h">历史使用</button><button type="button" data-group-target="p">产出情况</button></nav>
+      <div class="right">
+        <span class="matrix-data-note" role="note">近 1/3/12 个月 GMV 滚动统计，结果随数据更新</span>
+        <button class="btn" id="matrixColumns">列设置</button>
+      </div>
+    </div>
+
+    <div class="tablewrap">
+      <table id="tbl"></table>
+    </div>
+
+    <div class="pager" aria-label="分页">
+      <span id="matrixTotal">共 0 条</span>
+      <select id="matrixPageSize" aria-label="每页条数"><option value="10">10条/页</option><option value="20" selected>20条/页</option><option value="50">50条/页</option></select>
+      <button class="pg pager-arrow" id="matrixPrev" type="button" aria-label="上一页">‹</button>
+      <div class="pager-pages" id="matrixPages"></div>
+      <button class="pg pager-arrow" id="matrixNext" type="button" aria-label="下一页">›</button>
+      <label class="pager-jump">前往 <input id="matrixJump" type="number" min="1" value="1" aria-label="跳转页码"> 页</label>
+    </div>
+  </div>
+</div>
+<script src="../assets/js/data/brand-matrix-data.js"></script>
+<script src="../assets/js/data/garvee-registration-data.js"></script>
+<script src="../assets/js/data/garvee-store-samples.js"></script>
+<script src="../assets/js/data/brand-matrix-demo.js"></script>
+<script src="../assets/js/features/brand-matrix.js"></script>
+</body>
+</html>
