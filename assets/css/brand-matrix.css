@@ -17,6 +17,7 @@ button,input,select{font:inherit}
 .fitem #matrixBrand{width:150px}
 .fitem #matrixRegion,.fitem #matrixType,.fitem #matrixLevel,.fitem #matrixUsed{width:140px}
 .fitem #matrixDepartment{width:168px}
+.fitem #matrixHistoryCategory{width:150px}
 .fitem #matrixGmvMin,.fitem #matrixGmvMax{width:125px;min-width:0}
 .btns{display:flex;align-items:center;gap:9px;margin-left:auto}
 .btn{height:36px;padding:0 17px;border:1px solid #dfe5ec;border-radius:4px;background:#fff;color:#667381;cursor:pointer;white-space:nowrap}

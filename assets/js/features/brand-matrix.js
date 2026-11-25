@@ -177,6 +177,7 @@ function getMatrixFilters() {
       && (!value('matrixType') || r.type === value('matrixType'))
       && (!value('matrixLevel') || r.lv === value('matrixLevel'))
       && (!value('matrixDepartment') || r.dept === value('matrixDepartment'))
+      && (!value('matrixHistoryCategory') || (r.his && Array.isArray(r.his.cat) && r.his.cat.some(function (item) { return item.n === value('matrixHistoryCategory'); })))
       && (!value('matrixUsed') || r.used === (value('matrixUsed') === '是'))
       && (min === '' || (r.g12 !== null && gmv >= Number(min))) && (max === '' || (r.g12 !== null && gmv <= Number(max)));
   });
@@ -257,6 +258,12 @@ registrationRegionOptions.forEach(function (name) {
 });
 Array.from(new Set(rows.map(function (row) { return row.dept; }).filter(Boolean))).sort().forEach(function (name) {
   var option = document.createElement('option'); option.value = name; option.textContent = name; matrixDepartment.appendChild(option);
+});
+var matrixHistoryCategory = document.getElementById('matrixHistoryCategory');
+Array.from(new Set(rows.flatMap(function (row) {
+  return row.his && Array.isArray(row.his.cat) ? row.his.cat.map(function (item) { return item.n; }) : [];
+}).filter(Boolean))).sort(function (left, right) { return left.localeCompare(right, 'zh-CN'); }).forEach(function (name) {
+  var option = document.createElement('option'); option.value = name; option.textContent = name; matrixHistoryCategory.appendChild(option);
 });
 
 document.getElementById('matrixSearch').addEventListener('click', function () {
