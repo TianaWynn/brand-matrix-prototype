@@ -15,9 +15,11 @@ button,input,select{font:inherit}
 .filter-error{padding:6px 0 0 74px;color:#c95555;font-size:12px}
 .filter-error[hidden]{display:none}
 .fitem #matrixBrand{width:150px}
-.fitem #matrixRegion,.fitem #matrixType,.fitem #matrixLevel,.fitem #matrixUsed{width:140px}
+.fitem #matrixRegion,.fitem #matrixType,.fitem #matrixLevel{width:140px}
 .fitem #matrixDepartment{width:168px}
-.fitem #matrixHistoryCategory{width:150px}
+.fitem #matrixAuthorizedCategory{width:190px}
+.matrix-category-filter{position:relative}
+.matrix-category-filter select{width:150px}
 .fitem #matrixGmvMin,.fitem #matrixGmvMax{width:125px;min-width:0}
 .btns{display:flex;align-items:center;gap:9px;margin-left:auto}
 .btn{height:36px;padding:0 17px;border:1px solid #dfe5ec;border-radius:4px;background:#fff;color:#667381;cursor:pointer;white-space:nowrap}
@@ -51,11 +53,19 @@ button,input,select{font:inherit}
 .matrix-column-group input[type="checkbox"]:checked{background:#32b7ac;border-color:#32b7ac}
 .matrix-column-group input[type="checkbox"]:checked::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .matrix-column-group input[type="checkbox"]:focus-visible{outline:2px solid #90ded8;outline-offset:2px}
+.matrix-column-actions{position:sticky;bottom:-15px;display:flex;justify-content:flex-end;margin:10px -15px -15px;padding:11px 15px;background:#fff;border-top:1px solid #edf0f4}
+.matrix-column-actions button{height:32px;padding:0 15px;border:1px solid #32b7ac;border-radius:4px;background:#32b7ac;color:#fff;cursor:pointer}
+.matrix-column-actions button:hover{background:#279f96}
 .tablewrap{overflow:auto;max-height:calc(100vh - 265px);background:#fff}
 #tbl{border-collapse:collapse;table-layout:fixed;font-size:13px}
 #tbl th,#tbl td{border-right:1px solid #e9edf2;border-bottom:1px solid #e9edf2;text-align:center;vertical-align:middle;line-height:1.6;overflow-wrap:anywhere}
 #tbl th{position:sticky;top:0;z-index:2;height:52px;background:#f8f9fb;color:#657384;font-size:14px;font-weight:600;white-space:normal;padding:6px 8px}
 .matrix-sort{display:inline-flex;align-items:center;justify-content:center;gap:4px;border:0;background:transparent;color:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.matrix-heading{display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.matrix-header-help{display:inline-flex;flex:none;align-items:center;justify-content:center;width:14px;height:14px;padding:0;border:1px solid #aab8c6;border-radius:50%;background:transparent;color:#8999a9;font-size:10px;font-weight:400;line-height:1;cursor:help}
+.matrix-header-help:hover,.matrix-header-help:focus-visible{border-color:#32b7ac;color:#219d94;outline:none}
+.matrix-header-tooltip{position:fixed;z-index:30;width:min(320px,calc(100vw - 16px));padding:9px 11px;border-radius:4px;background:#202429;color:#fff;font-size:12px;font-weight:400;line-height:1.65;text-align:left;white-space:normal;box-shadow:0 6px 18px rgba(22,28,34,.2);pointer-events:none}
+.matrix-header-tooltip[hidden]{display:none}
 .matrix-sort:hover,.matrix-sort:focus-visible{color:#219d94}
 .sort-icon{display:inline-flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;width:9px;height:14px}
 .sort-icon i{width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent}

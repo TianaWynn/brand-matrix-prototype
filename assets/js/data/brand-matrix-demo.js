@@ -58,7 +58,7 @@ const rows = mergeRegistrationRows(registrationRows).map(function (row, index) {
   var sample = Object.assign({}, row);
   var annualSamples = [11800000, 8240000, 6120000, 4360000, 3810000, 2840000, 2410000, 320100, 4920000];
   var annual = Math.round(annualSamples[index % annualSamples.length] * (1 + Math.floor(index / annualSamples.length) * 0.09));
-  // 保留一条无备案/授权店铺的样例，用于展示“是否使用=否”的筛选结果。
+  // 保留一条无正常在售 Listing 的样例，用于展示“是否使用=否”的筛选结果。
   var demoUnusedRow = sample.brand === 'ACHICOO' && sample.region === '日本';
   var code = regionCode[sample.region] || sample.region;
   var categoryNames = demoCategories[index % demoCategories.length];
@@ -82,7 +82,11 @@ const rows = mergeRegistrationRows(registrationRows).map(function (row, index) {
     sample.baObservedCount = sample.ba.length;
   }
 
-  sample.used = sample.ba.length > 0 || sample.au.length > 0;
+  // 演示 Listing 所属店铺与品牌备案/授权店铺的关联；仅有关联且正常在售才视为已使用。
+  var currentListingShop = demoUnusedRow ? '' : (sample.ba[0] || sample.au[0] || '');
+  var hasNormalOnSaleListing = !demoUnusedRow;
+  sample.used = hasNormalOnSaleListing && Boolean(currentListingShop)
+    && (sample.ba.includes(currentListingShop) || sample.au.includes(currentListingShop));
   sample.cur = !sample.used ? null : {
     cat: demoTop3(categoryNames, annual),
     dept: demoTop3(departmentNames, annual),

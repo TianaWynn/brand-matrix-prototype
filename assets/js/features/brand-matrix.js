@@ -172,19 +172,23 @@ function getMatrixFilters() {
   var max = value('matrixGmvMax');
   return rows.filter(function (r) {
     var gmv = Number(String(r.g12).replace(/,/g, ''));
+    var currentCategories = r.cur && Array.isArray(r.cur.cat) ? r.cur.cat.map(function (item) { return item.n; }) : [];
+    var historyCategories = r.his && Array.isArray(r.his.cat) ? r.his.cat.map(function (item) { return item.n; }) : [];
     return (!value('matrixBrand') || r.brand.toLowerCase().includes(value('matrixBrand').toLowerCase()))
       && (!value('matrixRegion') || r.region === value('matrixRegion'))
       && (!value('matrixType') || r.type === value('matrixType'))
       && (!value('matrixLevel') || r.lv === value('matrixLevel'))
       && (!value('matrixDepartment') || r.dept === value('matrixDepartment'))
-      && (!value('matrixHistoryCategory') || (r.his && Array.isArray(r.his.cat) && r.his.cat.some(function (item) { return item.n === value('matrixHistoryCategory'); })))
-      && (!value('matrixUsed') || r.used === (value('matrixUsed') === '是'))
+      && (!value('matrixAuthorizedCategory') || String(r.cat || '').split('、').some(function (name) { return name.trim() === value('matrixAuthorizedCategory'); }))
+      && (!value('matrixCurrentCategory') || currentCategories.includes(value('matrixCurrentCategory')))
+      && (!value('matrixHistoryCategory') || historyCategories.includes(value('matrixHistoryCategory')))
       && (min === '' || (r.g12 !== null && gmv >= Number(min))) && (max === '' || (r.g12 !== null && gmv <= Number(max)));
   });
 }
 
 function build() {
   if (matrixOverflowTooltip) hideMatrixOverflowTooltip();
+  if (matrixHeaderHelpTooltip) hideMatrixHeaderHelpTooltip();
   var visibleGroups = groups.map(function (g) {
     return { id: g.id, name: g.name, cls: g.cls, cols: g.cols.map(function (c, i) { return { col: c, index: i }; }).filter(function (entry) { return matrixVisible.has(g.id + '-' + entry.index); }) };
   }).filter(function (g) { return g.cols.length; });
@@ -208,6 +212,7 @@ function build() {
       var heading = sortKey
         ? '<button class="matrix-sort" type="button" data-sort="' + sortKey + '" aria-label="按' + c.t + (sortKey.indexOf('.') !== -1 ? '最高销售额' : '金额') + '排序">' + c.t + '<span class="sort-icon' + (sortActive ? ' sort-' + matrixSort.direction : '') + '" aria-hidden="true"><i class="sort-up"></i><i class="sort-down"></i></span></button>'
         : c.t;
+      if (c.hint) heading = '<span class="matrix-heading"><button class="matrix-header-help" type="button" data-help="' + matrixEscape(c.hint) + '" aria-label="' + matrixEscape(c.t) + '说明">?</button>' + heading + '</span>';
       var stickyLeft = c.sticky === 'second' && matrixVisible.has('b-0') ? matrixColumnWidth('b-0', groups[0].cols[0].w) + 'px' : '0px';
       h += '<th class="' + cls.join(' ') + '" data-group="' + g.id + '" data-col-key="' + columnKey + '"' + (sortKey ? ' aria-sort="' + (sortActive ? (matrixSort.direction === 'asc' ? 'ascending' : 'descending') : 'none') + '"' : '') + ' style="min-width:' + width + 'px;width:' + width + 'px;padding:4px 10px;--sticky-left:' + stickyLeft + '">'
         + heading + '<span class="matrix-resize-handle" data-resize-key="' + columnKey + '"></span></th>';
@@ -259,11 +264,18 @@ registrationRegionOptions.forEach(function (name) {
 Array.from(new Set(rows.map(function (row) { return row.dept; }).filter(Boolean))).sort().forEach(function (name) {
   var option = document.createElement('option'); option.value = name; option.textContent = name; matrixDepartment.appendChild(option);
 });
-var matrixHistoryCategory = document.getElementById('matrixHistoryCategory');
-Array.from(new Set(rows.flatMap(function (row) {
-  return row.his && Array.isArray(row.his.cat) ? row.his.cat.map(function (item) { return item.n; }) : [];
-}).filter(Boolean))).sort(function (left, right) { return left.localeCompare(right, 'zh-CN'); }).forEach(function (name) {
-  var option = document.createElement('option'); option.value = name; option.textContent = name; matrixHistoryCategory.appendChild(option);
+var matrixAuthorizedCategory = document.getElementById('matrixAuthorizedCategory');
+Array.from(new Set(rows.flatMap(function (row) { return String(row.cat || '').split('、').map(function (name) { return name.trim(); }); }).filter(Boolean)))
+  .sort(function (left, right) { return left.localeCompare(right, 'zh-CN'); }).forEach(function (name) {
+    var option = document.createElement('option'); option.value = name; option.textContent = name; matrixAuthorizedCategory.appendChild(option);
+  });
+[['matrixCurrentCategory', 'cur'], ['matrixHistoryCategory', 'his']].forEach(function (config) {
+  var select = document.getElementById(config[0]);
+  Array.from(new Set(rows.flatMap(function (row) {
+    return row[config[1]] && Array.isArray(row[config[1]].cat) ? row[config[1]].cat.map(function (item) { return item.n; }) : [];
+  }).filter(Boolean))).sort(function (left, right) { return left.localeCompare(right, 'zh-CN'); }).forEach(function (name) {
+    var option = document.createElement('option'); option.value = name; option.textContent = name; select.appendChild(option);
+  });
 });
 
 document.getElementById('matrixSearch').addEventListener('click', function () {
@@ -282,7 +294,7 @@ document.querySelectorAll('#matrixGmvMin, #matrixGmvMax').forEach(function (inpu
   input.addEventListener('input', function () { setMatrixFilterError(''); });
 });
 document.getElementById('matrixReset').addEventListener('click', function () {
-  document.querySelectorAll('.filters input:not(:disabled), .filters select:not(:disabled)').forEach(function (el) { el.value = ''; });
+  document.querySelectorAll('.filters input:not([type="checkbox"]):not([type="radio"]):not(:disabled), .filters select:not(:disabled)').forEach(function (el) { el.value = ''; });
   setMatrixFilterError(''); matrixFiltered = rows.slice(); matrixPage = 1; build();
 });
 function renderMatrixPageButtons(pageCount) {
@@ -418,31 +430,31 @@ document.querySelector('.matrix-group-nav').addEventListener('click', function (
 
 var columnPanel = document.createElement('div');
 columnPanel.id = 'matrixColumnPanel'; columnPanel.className = 'matrix-column-panel'; columnPanel.hidden = true;
-columnPanel.innerHTML = '<div class="matrix-column-title"><strong>显示字段</strong><div><button type="button" id="matrixResetWidths">恢复默认列宽</button><button type="button" id="matrixRestoreColumns">恢复默认列</button></div></div>' + groups.map(function (g) {
+columnPanel.innerHTML = '<div class="matrix-column-title"><strong>显示字段</strong><div><button type="button" id="matrixRestoreColumns">恢复默认列</button></div></div>' + groups.map(function (g) {
   return '<div class="matrix-column-group"><b>' + g.name + '</b>' + g.cols.map(function (c, i) {
     var key = g.id + '-' + i;
     return '<label><input type="checkbox" data-key="' + key + '"' + (matrixVisible.has(key) ? ' checked' : '') + '> ' + c.t + '</label>';
   }).join('') + '</div>';
-}).join('');
+}).join('') + '<div class="matrix-column-actions"><button type="button" id="matrixApplyColumns">保存并应用</button></div>';
 document.querySelector('.toolbar .right').appendChild(columnPanel);
-document.getElementById('matrixColumns').addEventListener('click', function () { columnPanel.hidden = !columnPanel.hidden; });
+function syncColumnDraft() {
+  columnPanel.querySelectorAll('input[type="checkbox"]').forEach(function (input) { input.checked = matrixVisible.has(input.dataset.key); });
+}
+document.getElementById('matrixColumns').addEventListener('click', function () {
+  if (columnPanel.hidden) syncColumnDraft();
+  columnPanel.hidden = !columnPanel.hidden;
+});
 columnPanel.addEventListener('change', function (event) {
-  var key = event.target.dataset.key;
-  if (!key) return;
-  if (event.target.checked) matrixVisible.add(key);
-  else if (matrixVisible.size > 1) matrixVisible.delete(key);
-  else event.target.checked = true;
-  saveMatrixColumns(); build();
+  if (!event.target.dataset.key) return;
+  if (!columnPanel.querySelector('input[type="checkbox"]:checked')) event.target.checked = true;
 });
 document.getElementById('matrixRestoreColumns').addEventListener('click', function () {
-  matrixVisible = new Set(matrixColumnKeys);
   columnPanel.querySelectorAll('input[type="checkbox"]').forEach(function (input) { input.checked = true; });
-  saveMatrixColumns(); build();
 });
-document.getElementById('matrixResetWidths').addEventListener('click', function () {
-  matrixWidths = {};
-  saveMatrixWidths();
-  build();
+document.getElementById('matrixApplyColumns').addEventListener('click', function () {
+  matrixVisible = new Set(Array.from(columnPanel.querySelectorAll('input[type="checkbox"]:checked'), function (input) { return input.dataset.key; }));
+  saveMatrixColumns(); build();
+  columnPanel.hidden = true;
 });
 
 var exportButton = document.getElementById('matrixExport');
@@ -539,4 +551,46 @@ matrixTable.addEventListener('focusout', function (event) {
 document.addEventListener('scroll', function () { if (!matrixOverflowTooltip.hidden) hideMatrixOverflowTooltip(); }, true);
 window.addEventListener('resize', function () { if (!matrixOverflowTooltip.hidden) hideMatrixOverflowTooltip(); });
 document.addEventListener('keydown', function (event) { if (event.key === 'Escape') hideMatrixOverflowTooltip(); });
+var matrixHeaderHelpTooltip = document.createElement('div');
+matrixHeaderHelpTooltip.id = 'matrixHeaderHelpTooltip';
+matrixHeaderHelpTooltip.className = 'matrix-header-tooltip';
+matrixHeaderHelpTooltip.setAttribute('role', 'tooltip');
+matrixHeaderHelpTooltip.hidden = true;
+document.body.appendChild(matrixHeaderHelpTooltip);
+var matrixHeaderHelpTrigger = null;
+function hideMatrixHeaderHelpTooltip() {
+  if (matrixHeaderHelpTrigger) matrixHeaderHelpTrigger.removeAttribute('aria-describedby');
+  matrixHeaderHelpTrigger = null;
+  matrixHeaderHelpTooltip.hidden = true;
+}
+function showMatrixHeaderHelpTooltip(trigger) {
+  if (matrixHeaderHelpTrigger === trigger && !matrixHeaderHelpTooltip.hidden) return;
+  hideMatrixHeaderHelpTooltip();
+  matrixHeaderHelpTrigger = trigger;
+  matrixHeaderHelpTooltip.textContent = trigger.dataset.help;
+  matrixHeaderHelpTooltip.hidden = false;
+  trigger.setAttribute('aria-describedby', 'matrixHeaderHelpTooltip');
+  var rect = trigger.getBoundingClientRect();
+  var width = matrixHeaderHelpTooltip.offsetWidth;
+  var height = matrixHeaderHelpTooltip.offsetHeight;
+  matrixHeaderHelpTooltip.style.left = Math.max(8, Math.min(window.innerWidth - width - 8, rect.left)) + 'px';
+  matrixHeaderHelpTooltip.style.top = (rect.bottom + height + 8 <= window.innerHeight ? rect.bottom + 5 : Math.max(8, rect.top - height - 5)) + 'px';
+}
+matrixTable.addEventListener('pointerover', function (event) {
+  var trigger = event.target.closest('.matrix-header-help');
+  if (trigger) showMatrixHeaderHelpTooltip(trigger);
+});
+matrixTable.addEventListener('pointerout', function (event) {
+  if (matrixHeaderHelpTrigger && matrixHeaderHelpTrigger.contains(event.target) && !matrixHeaderHelpTrigger.contains(event.relatedTarget)) hideMatrixHeaderHelpTooltip();
+});
+matrixTable.addEventListener('focusin', function (event) {
+  var trigger = event.target.closest('.matrix-header-help');
+  if (trigger) showMatrixHeaderHelpTooltip(trigger);
+});
+matrixTable.addEventListener('focusout', function (event) {
+  if (matrixHeaderHelpTrigger && matrixHeaderHelpTrigger.contains(event.target)) hideMatrixHeaderHelpTooltip();
+});
+document.addEventListener('scroll', hideMatrixHeaderHelpTooltip, true);
+window.addEventListener('resize', hideMatrixHeaderHelpTooltip);
+document.addEventListener('keydown', function (event) { if (event.key === 'Escape') hideMatrixHeaderHelpTooltip(); });
 build();
